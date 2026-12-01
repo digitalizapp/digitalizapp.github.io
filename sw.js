@@ -1,15 +1,16 @@
 // Digitaliza — guarda o site no aparelho para abrir rápido e funcionar sem internet.
 // Ao publicar uma versão nova, mude o número abaixo para os celulares baixarem a atualização.
-const VERSAO = 'digitaliza-v1';
+const VERSAO = 'digitaliza-v2';
 const ARQUIVOS = [
   './', './index.html', './manifest.webmanifest',
-  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png',
-  './vendor/scanic.js', './vendor/scanic-mlDetector.js', './vendor/scanic-ort.wasm.min.js',
-  './vendor/ml/model.json', './vendor/ml/ort-wasm-simd-threaded.wasm', './vendor/ml/ort-wasm-simd-threaded.mjs'
+  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'
 ];
+// Arquivos da IA: funciona com a pasta vendor/ ou com tudo solto na raiz (guarda os que existirem)
+const IA = ['scanic.js', 'scanic-mlDetector.js', 'scanic-ort.wasm.min.js', 'model.json', 'ort-wasm-simd-threaded.wasm', 'ort-wasm-simd-threaded.mjs'];
+const OPCIONAIS = IA.flatMap(f => ['./' + f, (f.startsWith('scanic') ? './vendor/' : './vendor/ml/') + f]);
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSAO).then(c => Promise.all([c.addAll(ARQUIVOS), ...OPCIONAIS.map(u => c.add(u).catch(() => {}))])).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {

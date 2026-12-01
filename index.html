@@ -366,8 +366,10 @@ const SCANIC_CDN='https://cdn.jsdelivr.net/npm/scanic@1.8.0/dist/scanic.js';
 let AI=null;
 const aiNote=t=>{const n=document.getElementById('aiNote');if(n)n.textContent=t};
 async function loadAI(){const own=/^https?:$/.test(location.protocol),tries=[];
-  if(own)tries.push(['./vendor/scanic.js',async()=>{const j=await(await fetch(new URL('vendor/ml/model.json',location.href))).json(),bin=atob(j.b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
-    return{modelBytes:u8,wasmPaths:new URL('vendor/ml/',location.href).href}}]);
+  // arquivos da IA junto do site: aceita a pasta vendor/ (vendor/ml/) ou tudo solto na raiz
+  const local=(js,ml)=>[js,async()=>{const r=await fetch(new URL(ml+'model.json',location.href));if(!r.ok)throw new Error('sem modelo');const j=await r.json(),bin=atob(j.b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+    return{modelBytes:u8,wasmPaths:new URL(ml,location.href).href}}];
+  if(own)tries.push(local('./vendor/scanic.js','vendor/ml/'),local('./scanic.js','./'));
   tries.push([SCANIC_CDN,async()=>({})]);
   for(const[u,opt]of tries){try{const ml=await opt(),m=await import(u),c=document.createElement('canvas');c.width=c.height=96;c.getContext('2d').fillRect(0,0,96,96);
     const r=await m.scanDocument(c,{detector:'ml',ml:{...ml,modelFetchTimeoutMs:45000}});if(typeof r.score==='number'){AI={m,ml};aiNote('Detecção de bordas com IA ativa.');return AI}}catch(e){}}
