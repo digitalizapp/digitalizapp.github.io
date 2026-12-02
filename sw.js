@@ -1,6 +1,6 @@
 // Digitaliza — guarda o site no aparelho para abrir rápido e funcionar sem internet.
 // Ao publicar uma versão nova, mude o número abaixo para os celulares baixarem a atualização.
-const VERSAO = 'digitaliza-v3';
+const VERSAO = 'digitaliza-v4';
 const ARQUIVOS = [
   './', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'
