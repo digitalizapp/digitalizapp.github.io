@@ -3,8 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Digitaliza — scanner PDF</title>
-<meta name="description" content="Fotografe documentos e gere PDFs direto no celular. Tudo processado no seu aparelho.">
+<title>Digitaliza — scanner de documentos online e grátis: foto para PDF</title>
+<meta name="description" content="Digitaliza é um scanner de documentos online e grátis: fotografe ou importe fotos, a IA recorta as bordas e endireita a folha, e você baixa um PDF. Funciona no celular e no computador, sem cadastro, e as fotos não saem do seu aparelho.">
+<link rel="canonical" href="https://digitaliza.app.br/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Digitaliza">
+<meta property="og:title" content="Digitaliza — scanner de documentos online e grátis">
+<meta property="og:description" content="Fotografe documentos e gere PDFs direto no celular, com recorte automático das bordas. Sem cadastro e sem enviar fotos para servidor.">
+<meta property="og:url" content="https://digitaliza.app.br/">
+<meta property="og:image" content="https://digitaliza.app.br/og-image.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Digitaliza","url":"https://digitaliza.app.br/","description":"Scanner de documentos online e grátis: transforma fotos de documentos em PDF com recorte automático das bordas e filtros, processando tudo no próprio aparelho.","applicationCategory":"UtilitiesApplication","operatingSystem":"Android, iOS, Windows, macOS, Linux (navegador)","inLanguage":"pt-BR","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"}}</script>
 <meta name="theme-color" content="#1240e0">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.png" type="image/png">
@@ -83,6 +94,10 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;background:#0b0d12;color:#fff;padding:10px 12px 10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;transition:.2s;pointer-events:none;max-width:calc(100% - 32px);font-size:15px;z-index:9}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{background:transparent;color:#8ba6ff;border-color:#33406e;min-height:36px}
+.about{max-width:1440px;margin:0 auto;padding:8px max(3vw,16px) 28px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 40px}
+.about h2{font-size:24px;margin:0 0 10px;grid-column:1/-1}.about h3{font-size:17px;margin:0 0 6px}
+.about p,.about li{max-width:68ch;margin:0 0 10px;color:var(--ink)}.about ol{margin:0;padding-left:1.3em}
+@media(max-width:900px){.about{grid-template-columns:minmax(0,1fr)}}
 .foot{max-width:1440px;margin:0 auto;padding:0 max(3vw,16px) 32px;font-size:13px;color:var(--mute)}.foot a{color:var(--co-ink)}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}
  .pages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;max-height:none;padding-bottom:4px}.pg{flex:0 0 108px;scroll-snap-align:start}}
@@ -152,6 +167,22 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
     </div>
   </aside>
 </main>
+<section class="about" aria-labelledby="sobre">
+  <h2 id="sobre">Scanner de documentos online e grátis</h2>
+  <div>
+    <p>O Digitaliza transforma fotos de documentos em PDF direto no navegador, no celular ou no computador. Fotografe uma folha, um recibo, um contrato ou um formulário: a detecção de bordas com IA encontra a folha na foto, corrige a perspectiva e deixa a página reta, como num scanner de mesa.</p>
+    <p>Não precisa instalar nada nem criar conta. As fotos são processadas no seu próprio aparelho e não são enviadas para nenhum servidor.</p>
+  </div>
+  <div>
+    <h3>Como digitalizar um documento</h3>
+    <ol>
+      <li>Toque em <b>Fotografar</b> ou <b>Importar</b> para adicionar uma ou várias páginas.</li>
+      <li>Confira o recorte automático; se precisar, use <b>Ajustar bordas</b>.</li>
+      <li>Escolha o filtro: preto e branco, realçar, tons de cinza ou original.</li>
+      <li>Toque em <b>Baixar PDF</b> para salvar o documento.</li>
+    </ol>
+  </div>
+</section>
 <footer class="foot">As fotos são processadas só no seu aparelho — nada é enviado para servidor. Detecção de bordas com IA: <a href="https://github.com/marquaye/scanic">scanic</a> (licença MIT).</footer>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tBtn" hidden>Desfazer</button></div>
 
