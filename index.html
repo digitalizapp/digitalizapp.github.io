@@ -549,12 +549,38 @@ function thumb(c){const k=220/Math.max(c.width,c.height),t=mk(Math.max(1,Math.ro
   t.getContext('2d').drawImage(c,0,0,t.width,t.height);const u=t.toDataURL('image/jpeg',.8);free(t);return u}
 function process(p){const q=p.quad,ds=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
   let W=Math.max(ds(q[0],q[1]),ds(q[3],q[2])),H=Math.max(ds(q[0],q[3]),ds(q[1],q[2]));const k=Math.min(1.25,MAXO/Math.max(W,H,1));
+  {const r=H/W,A=Math.SQRT2;if(Math.abs(r/A-1)<.05)H=W*A;else if(Math.abs(r*A-1)<.05)W=H*A}  // perto de A4 → proporção exata
   W=Math.max(16,Math.round(W*k));H=Math.max(16,Math.round(H*k));
   const src=p.src.getContext('2d',{willReadFrequently:true}).getImageData(0,0,p.src.width,p.src.height).data;
-  const img=warp(src,p.src.width,p.src.height,homog([[0,0],[W,0],[W,H],[0,H]],q),W,H);applyFilter(img,p.filter);
+  const img=warp(src,p.src.width,p.src.height,homog([[0,0],[W,0],[W,H],[0,H]],q),W,H);applyFilter(img,p.filter);if(p.found)cleanEdges(img);
   if(p.out!==p.flat)free(p.out);free(p.flat);p.out=null;p.flat=mk(W,H);p.flat.getContext('2d').putImageData(img,0,0);p.dirty=false;finish(p)}
+// apaga filetes de fundo (mesa) que sobram encostados na borda da página
+function cleanEdges(img){const{width:W,height:H,data:d}=img,b=Math.max(3,Math.round(Math.min(W,H)*.015)),lum=i=>.3*d[i]+.59*d[i+1]+.11*d[i+2];
+  const ref=(x0,y0,x1,y1)=>{const v=[];for(let y=y0;y<y1;y+=2)for(let x=x0;x<x1;x+=2)v.push(lum((y*W+x)*4));v.sort((a,b)=>a-b);return v[Math.floor(v.length*.9)]||255};
+  const g=b*2,lim={t:ref(0,g,W,g*2)*.88,b:ref(0,H-g*2,W,H-g)*.88,l:ref(g,0,g*2,H)*.88,r:ref(W-g*2,0,W-g,H)*.88};
+  const run=(n,at,th)=>{let k=0;while(k<b&&lum(at(k))<th)k++;if(k===0||k>=b)return;const f=at(k);for(let j=0;j<k;j++){const o=at(j);d[o]=d[f];d[o+1]=d[f+1];d[o+2]=d[f+2]}};
+  for(let x=0;x<W;x++){run(0,k=>(k*W+x)*4,lim.t);run(0,k=>((H-1-k)*W+x)*4,lim.b)}
+  for(let y=0;y<H;y++){run(0,k=>(y*W+k)*4,lim.l);run(0,k=>(y*W+W-1-k)*4,lim.r)}}
 function finish(p){if(p.out&&p.out!==p.flat)free(p.out);p.out=rotate(p.flat,p.rot);p.thumb=thumb(p.out)}
-async function addPage(src){const d=await detectBoth(src),p={src,quad:d.quad,found:d.ok,rot:0,filter:S.filter};process(p);S.pages.push(p);S.cur=S.pages.length-1;return p}
+/* ---------- ajuste fino pelo conteúdo: endireita as linhas e o texto da folha (até ±2,5°) ---------- */
+function deskewQuad(src,q){try{
+  const s=Math.min(1,1100/Math.max(src.width,src.height)),sw=Math.round(src.width*s),sh=Math.round(src.height*s),c=mk(sw,sh);
+  c.getContext('2d').drawImage(src,0,0,sw,sh);const data=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,sw,sh).data;free(c);
+  const qs=q.map(([x,y])=>[x*s,y*s]),ds=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  const W=800,H=Math.max(200,Math.round(W*(ds(qs[0],qs[3])+ds(qs[1],qs[2]))/Math.max(1,ds(qs[0],qs[1])+ds(qs[3],qs[2])))),Hm=homog([[0,0],[W,0],[W,H],[0,H]],qs);
+  const im=warp(data,sw,sh,Hm,W,H).data,L=new Float32Array(W*H);for(let i=0;i<W*H;i++)L[i]=.3*im[i*4]+.59*im[i*4+1]+.11*im[i*4+2];
+  const bg=boxBlur(L,W,H,12),mx=Math.round(W*.05),my=Math.round(H*.05),px=[],py=[];
+  for(let y=my;y<H-my;y++)for(let x=mx;x<W-mx;x++){const i=y*W+x;if(L[i]<bg[i]*.72&&L[i]<170){px.push(x);py.push(y)}}
+  const n=px.length;if(n<500)return null;const st=Math.max(1,Math.floor(n/40000)),hist=new Float64Array(H+W);
+  const score=a=>{const t=Math.tan(a*Math.PI/180);hist.fill(0);for(let i=0;i<n;i+=st){const b=Math.round(py[i]-(px[i]-W/2)*t+W/2);if(b>=0&&b<hist.length)hist[b]++}let v=0;for(const h of hist)v+=h*h;return v};
+  let best=0,bs=-1;for(let a=-2.5;a<=2.501;a+=.1){const v=score(a);if(v>bs){bs=v;best=a}}
+  for(let a=best-.1;a<=best+.101;a+=.01){const v=score(a);if(v>bs){bs=v;best=a}}
+  const s0=score(0),side=Math.max(score(best-.6),score(best+.6));
+  if(Math.abs(best)<.08||Math.abs(best)>2.4||bs<s0*1.02||bs<side*1.08)return null;
+  const r=best*Math.PI/180,co=Math.cos(r),si=Math.sin(r),cx=W/2,cy=H/2;
+  return [[0,0],[W,0],[W,H],[0,H]].map(([x,y])=>{const X=cx+(x-cx)*co-(y-cy)*si,Y=cy+(x-cx)*si+(y-cy)*co,w=Hm[6]*X+Hm[7]*Y+Hm[8];
+    return[(Hm[0]*X+Hm[1]*Y+Hm[2])/w/s,(Hm[3]*X+Hm[4]*Y+Hm[5])/w/s]})}catch(e){return null}}
+async function addPage(src){const d=await detectBoth(src),p={src,quad:d.ok&&deskewQuad(src,d.quad)||d.quad,found:d.ok,rot:0,filter:S.filter};process(p);S.pages.push(p);S.cur=S.pages.length-1;return p}
 async function loadFile(f){const url=URL.createObjectURL(f);
   try{const img=new Image();img.src=url;await img.decode();const w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,MAXS/Math.max(w,h)),c=mk(Math.round(w*k),Math.round(h*k));
     c.getContext('2d',{willReadFrequently:true}).drawImage(img,0,0,c.width,c.height);return c}finally{URL.revokeObjectURL(url)}}
