@@ -1,9 +1,9 @@
 // Digitaliza — guarda o site no aparelho para abrir rápido e funcionar sem internet.
 // Ao publicar uma versão nova, mude o número abaixo para os celulares baixarem a atualização.
-const VERSAO = 'digitaliza-v11';
+const VERSAO = 'digitaliza-v12';
 const ARQUIVOS = [
   './', './index.html', './manifest.webmanifest',
-  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png', './qrcode.js', './privacidade.html'
+  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png','./favicon.ico','./favicon-96.png', './qrcode.js', './privacidade.html'
 ];
 // Arquivos da IA: funciona com a pasta vendor/ ou com tudo solto na raiz (guarda os que existirem)
 const IA = ['scanic.js', 'scanic-mlDetector.js', 'scanic-ort.wasm.min.js', 'model.json', 'ort-wasm-simd-threaded.wasm', 'ort-wasm-simd-threaded.mjs'];
