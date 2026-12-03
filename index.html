@@ -297,7 +297,7 @@ textarea.cc{display:block;width:100%;margin:6px 0 10px;font:13px/1.4 ui-monospac
 {
 const $=s=>document.querySelector(s);
 const stage=$('#stage'),sctx=stage.getContext('2d'),fig=$('#fig');
-const S={pages:[],cur:-1,mode:'result',drag:-1,pt:null,view:null,filter:'bw'};
+const S={pages:[],cur:-1,mode:'result',drag:-1,pt:null,view:null,filter:'gray'};
 let prefs={};try{prefs=JSON.parse(localStorage.getItem('digitaliza'))||{}}catch(e){}
 const savePrefs=()=>{try{localStorage.setItem('digitaliza',JSON.stringify(prefs))}catch(e){}};
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
