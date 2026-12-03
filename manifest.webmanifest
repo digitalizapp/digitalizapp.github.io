@@ -25,5 +25,22 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "id": "./",
+  "screenshots": [
+    {
+      "src": "screenshot-1.jpg",
+      "sizes": "1080x1920",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "A IA encontra e endireita a folha"
+    },
+    {
+      "src": "screenshot-2.jpg",
+      "sizes": "1080x1920",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Seus documentos não saem do celular"
+    }
   ]
 }
