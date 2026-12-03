@@ -95,6 +95,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .go{width:100%;justify-content:center;min-height:52px;font-size:17px}
 .sub{width:100%;justify-content:center;margin-top:8px}
+.share{min-height:48px;font-weight:600;color:var(--co);border:1.5px solid var(--co);gap:8px}
 .out{font-size:14px;margin:10px 0 0;color:var(--mute);min-height:1.5em}
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;background:#0b0d12;color:#fff;padding:10px 12px 10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;transition:.2s;pointer-events:none;max-width:calc(100% - 32px);font-size:15px;z-index:9}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -198,6 +199,7 @@ textarea.cc{display:block;width:100%;margin:6px 0 10px;font:13px/1.4 ui-monospac
         <label class="f">Qualidade<select id="qual"><option value="0.92">Alta</option><option value="0.8">Média</option><option value="0.6">Compacta</option></select></label>
       </div>
       <button class="pri go" id="bPdf"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Baixar PDF</button>
+      <button class="sub share" id="bShare" type="button" hidden><svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Compartilhar PDF</button>
       <button class="sub" id="bJpg">Salvar página atual como JPG</button>
       <p class="out" id="out" aria-live="polite"></p>
     </div>
@@ -593,12 +595,12 @@ const ro=new ResizeObserver(()=>draw());ro.observe(fig);
 /* ---------- interface ---------- */
 const ICON={l:'<path d="M15 6l-6 6 6 6"/>',r:'<path d="M9 6l6 6-6 6"/>',x:'<path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${ICON[n]}</svg>`;
-function ui(){const n=S.pages.length,p=cur();
+function ui(){pdfPronto=null;const n=S.pages.length,p=cur();
   {const c=$('#count');c.textContent=n;c.setAttribute('aria-label',`${n} página${n===1?'':'s'}`)}$('#pgInfo').textContent=n?`${S.cur+1} selecionada`:'';
   $('#pages').innerHTML=S.pages.map((pg,i)=>`<li class="pg${i===S.cur?' on':''}"><button class="th" data-a="sel" data-i="${i}" aria-label="Abrir página ${i+1}"><img src="${pg.thumb}" alt=""><span>${i+1}</span></button>
     <div class="pa"><button data-a="l" data-i="${i}" aria-label="Mover página ${i+1} para trás"${i?'':' disabled'}>${ic('l')}</button><button data-a="d" data-i="${i}" aria-label="Excluir página ${i+1}">${ic('x')}</button><button data-a="r" data-i="${i}" aria-label="Mover página ${i+1} para frente"${i<n-1?'':' disabled'}>${ic('r')}</button></div></li>`).join('');
   $('#empty').classList.toggle('on',!n);
-  for(const b of document.querySelectorAll('.tools button,#chips button,#bPdf,#bJpg'))b.disabled=!n;
+  for(const b of document.querySelectorAll('.tools button,#chips button,#bPdf,#bShare,#bJpg'))b.disabled=!n;
   $('#mRes').setAttribute('aria-pressed',S.mode==='result');$('#mEdge').setAttribute('aria-pressed',S.mode==='edge');fig.classList.toggle('edit',S.mode==='edge');
   for(const b of document.querySelectorAll('#chips [data-f]'))b.setAttribute('aria-pressed',!!p&&p.filter===b.dataset.f);
   const sel=$('#pages .on');if(sel)sel.scrollIntoView({block:'nearest',inline:'nearest'});draw()}
@@ -707,11 +709,26 @@ async function saveFile(name,blob){const dl=await dlP;
   if(dl===undefined){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return true}
   toast('Downloads não estão disponíveis nesta visualização');return false}
 const baseName=()=>($('#fname').value.trim()||'documento').replace(/[\\/:*?"<>|]+/g,'-').replace(/\.pdf$/i,'');
-$('#bPdf').onclick=async()=>{if(!S.pages.length)return;let blob;
+// PDF gerado fica guardado até algo mudar (páginas, filtro, tamanho, qualidade ou nome)
+let pdfPronto=null;
+async function gerarPDF(){const size=$('#size').value,q=+$('#qual').value,name=baseName()+'.pdf',k=size+'|'+q+'|'+name;
+  if(pdfPronto&&pdfPronto.k===k)return pdfPronto;let blob;
   for(const p of S.pages)if(p.dirty)await busy('Corrigindo perspectiva…',()=>process(p));
-  await busy('Gerando PDF…',async()=>{blob=await buildPDF($('#size').value,+$('#qual').value)});
-  const n=S.pages.length,name=baseName()+'.pdf';$('#out').textContent=`${name} · ${n} página${n>1?'s':''} · ${fmtSize(blob.size)}`;
+  await busy('Gerando PDF…',async()=>{blob=await buildPDF(size,q)});
+  const n=S.pages.length;$('#out').textContent=`${name} · ${n} página${n>1?'s':''} · ${fmtSize(blob.size)}`;
+  return pdfPronto={k,blob,name}}
+$('#bPdf').onclick=async()=>{if(!S.pages.length)return;const{blob,name}=await gerarPDF();
   if(await saveFile(name,blob)&&!pedirApoio())toast('PDF pronto: '+name)};
+// compartilhar direto (WhatsApp, Gmail, Teams…) pela janela de compartilhamento do aparelho
+{const bS=$('#bShare');let pode=false;
+  try{pode=!window.claude&&!!navigator.canShare&&navigator.canShare({files:[new File([''],'t.pdf',{type:'application/pdf'})]})}catch(e){}
+  bS.hidden=!pode;
+  bS.onclick=async()=>{if(!S.pages.length)return;const{blob,name}=await gerarPDF();
+    const file=new File([blob],name,{type:'application/pdf'});
+    try{await navigator.share({files:[file],title:name});if(!pedirApoio())toast('PDF compartilhado: '+name)}
+    catch(e){if(e&&e.name==='AbortError')return;
+      if(e&&e.name==='NotAllowedError')toast('PDF pronto — toque em Compartilhar PDF de novo');
+      else toast('Não foi possível compartilhar — use Baixar PDF')}}}
 $('#bJpg').onclick=async()=>{const p=cur();if(!p)return;if(p.dirty)await busy('Corrigindo perspectiva…',()=>process(p));
   const blob=await jpeg(p.out,+$('#qual').value),name=`${baseName()}-p${S.cur+1}.jpg`;if(await saveFile(name,blob))toast('Imagem salva: '+name)};
 
