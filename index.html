@@ -94,12 +94,13 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .f input,.f select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .go{width:100%;justify-content:center;min-height:52px;font-size:17px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .sub{width:100%;justify-content:center;margin-top:8px}
 .share{min-height:48px;font-weight:600;color:var(--co);border:1.5px solid var(--co);gap:8px}
 .out{font-size:14px;margin:10px 0 0;color:var(--mute);min-height:1.5em}
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;background:#0b0d12;color:#fff;padding:10px 12px 10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;transition:.2s;pointer-events:none;max-width:calc(100% - 32px);font-size:15px;z-index:9}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.toast button{background:transparent;color:#8ba6ff;border-color:#33406e;min-height:36px}
+.toast button{background:transparent;color:#8ba6ff;border-color:#33406e;min-height:36px;flex-shrink:0;white-space:nowrap;padding:0 14px}
 .about{max-width:1440px;margin:0 auto;padding:8px max(3vw,16px) 28px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 40px}
 .about h2{font-size:24px;margin:0 0 10px;grid-column:1/-1}.about h3{font-size:17px;margin:0 0 6px}
 .about p,.about li{max-width:68ch;margin:0 0 10px;color:var(--ink)}.about ol{margin:0;padding-left:1.3em}
@@ -193,7 +194,7 @@ textarea.cc{display:block;width:100%;margin:6px 0 10px;font:13px/1.4 ui-monospac
     </div>
     <div class="card">
       <h2>Exportar</h2>
-      <label class="f">Nome do arquivo<input id="fname" value="documento" autocomplete="off"></label>
+      <label class="f"><span class="sr-only">Nome do documento</span><input id="fname" value="" placeholder="Nome do documento" autocomplete="off" enterkeyhint="done"></label>
       <div class="two">
         <label class="f">Tamanho da página<select id="size"><option value="a4">A4</option><option value="letter">Carta</option><option value="img">Igual à imagem</option></select></label>
         <label class="f">Qualidade<select id="qual"><option value="0.92">Alta</option><option value="0.8">Média</option><option value="0.6">Compacta</option></select></label>
@@ -681,7 +682,7 @@ addEventListener('keydown',e=>{if(dlg.open||ap.open||$('#instalar').open||e.targ
 addEventListener('error',e=>toast('Erro: '+(e.message||'desconhecido')));
 addEventListener('unhandledrejection',e=>toast('Erro: '+((e.reason&&e.reason.message)||e.reason||'desconhecido')));
 let tT;function toast(msg,undo){$('#tMsg').textContent=msg;const b=$('#tBtn');b.hidden=!undo;b.onclick=()=>{undo();$('#toast').classList.remove('on')};
-  $('#toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('on'),undo?6000:3200)}
+  const ac=$('#apoioCard');$('#toast').style.bottom=ac&&!ac.hidden?ac.offsetHeight+28+'px':'';$('#toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('on'),undo?6000:3200)}
 
 /* ---------- exportação ---------- */
 for(const id of['size','qual']){const el=$('#'+id);if(prefs[id])el.value=prefs[id];el.onchange=()=>{prefs[id]=el.value;savePrefs()}}
@@ -717,18 +718,25 @@ async function gerarPDF(){const size=$('#size').value,q=+$('#qual').value,name=b
   await busy('Gerando PDF…',async()=>{blob=await buildPDF(size,q)});
   const n=S.pages.length;$('#out').textContent=`${name} · ${n} página${n>1?'s':''} · ${fmtSize(blob.size)}`;
   return pdfPronto={k,blob,name}}
+// depois de baixar ou compartilhar: o documento sai da tela e o nome volta em branco (com "Desfazer" por alguns segundos)
+let limpeza=0;
+function concluir(msg){pedirApoio();const old={pages:S.pages,cur:S.cur,nome:$('#fname').value},id=++limpeza;
+  S.pages=[];S.cur=-1;$('#fname').value='';ui();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  toast(msg,()=>{if(id!==limpeza)return;limpeza++;old.volta=1;S.pages=old.pages;S.cur=old.cur;$('#fname').value=old.nome;ui()});
+  setTimeout(()=>{if(old.volta)return;if(id===limpeza)limpeza++;for(const p of old.pages){if(p.out!==p.flat)free(p.out);free(p.flat);if(p.src instanceof HTMLCanvasElement)free(p.src)}},7000)}
 $('#bPdf').onclick=async()=>{if(!S.pages.length)return;const{blob,name}=await gerarPDF();
-  if(await saveFile(name,blob)&&!pedirApoio())toast('PDF pronto: '+name)};
+  if(await saveFile(name,blob))concluir('PDF baixado: '+name)};
 // compartilhar direto (WhatsApp, Gmail, Teams…) pela janela de compartilhamento do aparelho
 {const bS=$('#bShare');let pode=false;
   try{pode=!window.claude&&!!navigator.canShare&&navigator.canShare({files:[new File([''],'t.pdf',{type:'application/pdf'})]})}catch(e){}
   bS.hidden=!pode;
   bS.onclick=async()=>{if(!S.pages.length)return;const{blob,name}=await gerarPDF();
     const file=new File([blob],name,{type:'application/pdf'});
-    try{await navigator.share({files:[file],title:name});if(!pedirApoio())toast('PDF compartilhado: '+name)}
+    try{await navigator.share({files:[file],title:name})}
     catch(e){if(e&&e.name==='AbortError')return;
       if(e&&e.name==='NotAllowedError')toast('PDF pronto — toque em Compartilhar PDF de novo');
-      else toast('Não foi possível compartilhar — use Baixar PDF')}}}
+      else toast('Não foi possível compartilhar — use Baixar PDF');return}
+    concluir('PDF compartilhado: '+name)}}
 $('#bJpg').onclick=async()=>{const p=cur();if(!p)return;if(p.dirty)await busy('Corrigindo perspectiva…',()=>process(p));
   const blob=await jpeg(p.out,+$('#qual').value),name=`${baseName()}-p${S.cur+1}.jpg`;if(await saveFile(name,blob))toast('Imagem salva: '+name)};
 
