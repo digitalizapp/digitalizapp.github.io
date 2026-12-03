@@ -113,6 +113,22 @@ dialog.sobre::backdrop{background:rgba(5,8,20,.62)}
 .sobre-body p{margin:0 0 12px}.sobre-body ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 .sobre-body li{background:var(--zone);border-radius:10px;padding:10px 14px}
 .sobre-body .fine{font-size:13px;color:var(--mute);margin-top:18px}
+.foot-btns{display:flex;gap:10px;flex-wrap:wrap}
+.apoio-btn{background:var(--bg);color:var(--co-ink);border:2px solid var(--co-ink);border-radius:999px;font-weight:600;font-size:16px;padding:0 20px;min-height:46px}
+.apoio-btn:hover:not(:disabled){background:var(--zone)}
+.vals{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 6px}
+.vals button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vals input{width:9.5em;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
+.vinfo{font-size:14px;color:var(--mute);margin:0 0 14px}
+.pix-grid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:start}
+.qr{background:#fff;border-radius:12px;padding:6px;width:200px;aspect-ratio:1;display:grid;place-items:center;color:#333;font-size:13px;text-align:center}
+.qr svg{width:100%;height:100%;display:block}
+textarea.cc{display:block;width:100%;margin:6px 0 10px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--zone);color:var(--ink);resize:none;overflow-wrap:anywhere}
+.linkish{background:none;border:0;color:var(--co-ink);text-decoration:underline;padding:0;min-height:44px;margin-top:6px}
+.apoio-card{position:fixed;right:16px;bottom:16px;width:min(370px,calc(100% - 32px));background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.28);padding:16px 16px 14px;z-index:8}
+.apoio-card b{font:600 18px "Space Grotesk",Inter,sans-serif}.apoio-card p{margin:6px 0 12px;font-size:15px}
+.apoio-card .ac-btns{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:600px){.pix-grid{grid-template-columns:minmax(0,1fr)}.qr{margin:0 auto}.apoio-card{left:16px;right:16px;width:auto}}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}
  .pages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;max-height:none;padding-bottom:4px}.pg{flex:0 0 108px;scroll-snap-align:start}}
 @media(max-width:600px){.bar p{display:none}.fig{height:clamp(320px,60vh,560px)}.tools .t{padding:0 10px}.tools .t b{display:none}}
@@ -197,7 +213,7 @@ dialog.sobre::backdrop{background:rgba(5,8,20,.62)}
     </ol>
   </div>
 </section>
-<footer class="foot"><p>As fotos são processadas só no seu aparelho — nada é enviado para servidor. Detecção de bordas com IA: <a href="https://github.com/marquaye/scanic">scanic</a> (licença MIT).</p><button class="sobre-btn" id="bSobre" type="button" aria-haspopup="dialog">Sobre nós</button></footer>
+<footer class="foot"><p>As fotos são processadas só no seu aparelho — nada é enviado para servidor. Detecção de bordas com IA: <a href="https://github.com/marquaye/scanic">scanic</a> (licença MIT).</p><div class="foot-btns"><button class="apoio-btn" id="bApoio" type="button" aria-haspopup="dialog" data-apoio><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Apoie o projeto</button><button class="sobre-btn" id="bSobre" type="button" aria-haspopup="dialog">Sobre nós</button></div></footer>
 <dialog class="sobre" id="sobreNos" aria-labelledby="sobreTit">
   <div class="sobre-in">
     <div class="sobre-head"><h2 id="sobreTit">Sobre nós</h2><button type="button" id="fSobre" aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -215,12 +231,43 @@ dialog.sobre::backdrop{background:rgba(5,8,20,.62)}
       </ul>
       <h3>Não precisa acreditar só na nossa palavra</h3>
       <p>Depois que o site carregar, desligue o Wi-Fi e os dados móveis e digitalize um documento. Funciona do mesmo jeito — a prova de que nada depende de mandar as suas fotos para a internet.</p>
+      <h3>Apoie o projeto</h3>
+      <p>O Digitaliza.app é mantido de forma independente e vai continuar gratuito. Se ele te ajudou, uma contribuição por Pix, de qualquer valor, ajuda a manter o site e a continuar melhorando o app.</p>
+      <button class="sobre-btn" type="button" data-apoio>Apoiar com Pix</button>
       <p class="fine">Como qualquer site, a hospedagem (GitHub Pages) registra dados técnicos de acesso, como o endereço IP de quem abre a página, e as fontes de letra são carregadas do Google Fonts. Seus documentos não passam por nenhum deles. A detecção de bordas usa a biblioteca de código aberto scanic (licença MIT).</p>
     </div>
   </div>
 </dialog>
+<dialog class="sobre" id="apoio" aria-labelledby="apoioTit">
+  <div class="sobre-in">
+    <div class="sobre-head"><h2 id="apoioTit">Apoie o Digitaliza.app</h2><button type="button" id="fApoio" aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sobre-body">
+      <p>O Digitaliza.app é gratuito, sem anúncios e não coleta seus dados. Se ele te ajudou, você pode contribuir com qualquer valor via Pix. Obrigado!</p>
+      <div class="vals" id="vals" role="group" aria-label="Valor da contribuição">
+        <button type="button" data-v="0">Livre</button><button type="button" data-v="2">R$ 2</button><button type="button" data-v="5">R$ 5</button><button type="button" data-v="10">R$ 10</button>
+        <input id="vOutro" inputmode="decimal" placeholder="Outro valor" aria-label="Outro valor em reais" autocomplete="off">
+      </div>
+      <p class="vinfo" id="vInfo"></p>
+      <div class="pix-grid">
+        <div class="qr" id="qr" role="img" aria-label="QR Code Pix"></div>
+        <div>
+          <b>Pix copia e cola</b>
+          <textarea class="cc" id="cc" readonly rows="4" aria-label="Código Pix copia e cola"></textarea>
+          <button type="button" class="pri" id="bCopy">Copiar código</button>
+          <p class="fine">Recebedor: Tiago Pagioro Faim.<br>No app do seu banco, escolha Pix e depois “Ler QR Code” ou “Pix copia e cola”.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+<div class="apoio-card" id="apoioCard" role="dialog" aria-labelledby="acTit" hidden>
+  <b id="acTit">PDF salvo!</b>
+  <p>O Digitaliza.app é gratuito e não coleta seus dados. Se ele te ajudou, considere apoiar o projeto.</p>
+  <div class="ac-btns"><button type="button" class="pri" id="acSim">Apoiar com Pix</button><button type="button" id="acNao">Agora não</button></div>
+</div>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tBtn" hidden>Desfazer</button></div>
 
+<script src="qrcode.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -560,7 +607,33 @@ $('#bSobre').onclick=abrirSobre;$('#fSobre').onclick=()=>dlg.close?dlg.close():d
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 dlg.addEventListener('close',()=>{if(location.hash==='#sobre-nos')history.replaceState(null,'',location.pathname+location.search)});
 if(location.hash==='#sobre-nos')abrirSobre();addEventListener('hashchange',()=>{if(location.hash==='#sobre-nos')abrirSobre()});
-addEventListener('keydown',e=>{if(dlg.open||e.target.closest('input,select,textarea')||!S.pages.length)return;
+/* ---------- apoio via Pix (BR Code estático, gerado no próprio aparelho) ---------- */
+const PIX={chave:'23d55aa6-94f9-4fe8-863e-34e05713dd0b',nome:'TIAGO PAGIORO FAIM',cidade:'SAO PAULO'};
+const emv=(id,v)=>id+String(v.length).padStart(2,'0')+v;
+const crc16=t=>{let c=0xFFFF;for(let i=0;i<t.length;i++){c^=t.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=c&0x8000?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')};
+const pixPayload=v=>{const p=emv('00','01')+emv('26',emv('00','br.gov.bcb.pix')+emv('01',PIX.chave))+emv('52','0000')+emv('53','986')+(v>0?emv('54',v.toFixed(2)):'')+emv('58','BR')+emv('59',PIX.nome)+emv('60',PIX.cidade)+emv('62',emv('05','***'))+'6304';return p+crc16(p)};
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const ap=$('#apoio');let valor=0;
+function renderPix(){const p=pixPayload(valor),outro=$('#vOutro').value.trim();$('#cc').value=p;
+  try{const q=qrcode(0,'M');q.addData(p);q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:4,margin:4,scalable:true})}catch(e){$('#qr').textContent='Não foi possível gerar o QR Code aqui. Use o Pix copia e cola.'}
+  $('#vInfo').textContent=valor>0?'Valor: R$ '+valor.toFixed(2).replace('.',','):'Sem valor definido: você escolhe quanto quer contribuir no app do banco.';
+  for(const b of document.querySelectorAll('#vals [data-v]'))b.setAttribute('aria-pressed',String(!outro&&+b.dataset.v===valor))}
+const abrirApoio=()=>{if(dlg.open)dlg.close();renderPix();if(ap.showModal){if(!ap.open)ap.showModal()}else ap.setAttribute('open','')};
+for(const b of document.querySelectorAll('[data-apoio]'))b.addEventListener('click',abrirApoio);
+$('#fApoio').onclick=()=>ap.close?ap.close():ap.removeAttribute('open');
+ap.addEventListener('click',e=>{if(e.target===ap)ap.close()});
+ap.addEventListener('close',()=>{if(location.hash==='#apoie')history.replaceState(null,'',location.pathname+location.search)});
+$('#vals').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;valor=+b.dataset.v;$('#vOutro').value='';renderPix()});
+$('#vOutro').addEventListener('input',e=>{const v=parseFloat(e.target.value.replace(/[^0-9,\.]/g,'').replace(',','.'));valor=v>0&&v<=100000?Math.round(v*100)/100:0;renderPix()});
+$('#bCopy').onclick=async()=>{const t=$('#cc');let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){t.focus();t.select();try{ok=document.execCommand('copy')}catch(_){}}
+  $('#bCopy').textContent=ok?'Copiado!':'Selecione e copie o código';setTimeout(()=>$('#bCopy').textContent='Copiar código',2500)};
+// lembrete discreto depois de baixar o PDF: no 1º PDF e depois a cada 3 PDFs
+function pedirApoio(){const n=(+lsGet('dz-pdfs')||0)+1;lsSet('dz-pdfs',n);if(n<(+lsGet('dz-prox')||1))return false;
+  lsSet('dz-prox',n+3);$('#apoioCard').hidden=false;return true}
+$('#acSim').onclick=()=>{$('#apoioCard').hidden=true;abrirApoio()};
+$('#acNao').onclick=()=>{$('#apoioCard').hidden=true};
+if(location.hash==='#apoie')abrirApoio();addEventListener('hashchange',()=>{if(location.hash==='#apoie')abrirApoio()});
+addEventListener('keydown',e=>{if(dlg.open||ap.open||e.target.closest('input,select,textarea')||!S.pages.length)return;
   if(e.key==='ArrowRight'&&S.cur<S.pages.length-1){S.cur++;ui()}else if(e.key==='ArrowLeft'&&S.cur>0){S.cur--;ui()}
   else if(e.key==='r'||e.key==='R')rot(e.shiftKey?3:1)});
 
@@ -599,7 +672,7 @@ $('#bPdf').onclick=async()=>{if(!S.pages.length)return;let blob;
   for(const p of S.pages)if(p.dirty)await busy('Corrigindo perspectiva…',()=>process(p));
   await busy('Gerando PDF…',async()=>{blob=await buildPDF($('#size').value,+$('#qual').value)});
   const n=S.pages.length,name=baseName()+'.pdf';$('#out').textContent=`${name} · ${n} página${n>1?'s':''} · ${fmtSize(blob.size)}`;
-  if(await saveFile(name,blob))toast('PDF pronto: '+name)};
+  if(await saveFile(name,blob)&&!pedirApoio())toast('PDF pronto: '+name)};
 $('#bJpg').onclick=async()=>{const p=cur();if(!p)return;if(p.dirty)await busy('Corrigindo perspectiva…',()=>process(p));
   const blob=await jpeg(p.out,+$('#qual').value),name=`${baseName()}-p${S.cur+1}.jpg`;if(await saveFile(name,blob))toast('Imagem salva: '+name)};
 
