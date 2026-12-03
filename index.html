@@ -98,7 +98,21 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .about h2{font-size:24px;margin:0 0 10px;grid-column:1/-1}.about h3{font-size:17px;margin:0 0 6px}
 .about p,.about li{max-width:68ch;margin:0 0 10px;color:var(--ink)}.about ol{margin:0;padding-left:1.3em}
 @media(max-width:900px){.about{grid-template-columns:minmax(0,1fr)}}
-.foot{max-width:1440px;margin:0 auto;padding:0 max(3vw,16px) 32px;font-size:13px;color:var(--mute)}.foot a{color:var(--co-ink)}
+.foot{max-width:1440px;margin:0 auto;padding:0 max(3vw,16px) 32px;font-size:13px;color:var(--mute);display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}.foot p{margin:0;flex:1 1 320px}.foot a{color:var(--co-ink)}
+.sobre-btn{background:var(--co);color:#fff;border:0;border-radius:999px;font-weight:600;font-size:16px;padding:0 22px;min-height:46px;box-shadow:0 6px 18px rgba(18,64,224,.35)}
+.sobre-btn:hover:not(:disabled){background:#0d33b8}
+dialog.sobre{width:min(640px,calc(100% - 24px));max-height:calc(100% - 24px);border:0;border-radius:16px;padding:0;background:var(--bg);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.45);overflow:hidden}
+dialog.sobre::backdrop{background:rgba(5,8,20,.62)}
+.sobre-in{display:flex;flex-direction:column;max-height:calc(100dvh - 24px)}
+.sobre-head{background:var(--co);color:#fff;padding:18px 20px 18px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sobre-head h2{font-size:24px}
+.sobre-head button{background:rgba(255,255,255,.16);color:#fff;border:0;min-width:44px;justify-content:center;padding:0}
+.sobre-body{padding:20px 24px 24px;overflow:auto;font-size:16px}
+.sobre-body .lead{font:600 20px/1.3 "Space Grotesk",Inter,sans-serif;margin:0 0 14px}
+.sobre-body h3{font:600 18px "Space Grotesk",Inter,sans-serif;margin:22px 0 8px}
+.sobre-body p{margin:0 0 12px}.sobre-body ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.sobre-body li{background:var(--zone);border-radius:10px;padding:10px 14px}
+.sobre-body .fine{font-size:13px;color:var(--mute);margin-top:18px}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}
  .pages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;max-height:none;padding-bottom:4px}.pg{flex:0 0 108px;scroll-snap-align:start}}
 @media(max-width:600px){.bar p{display:none}.fig{height:clamp(320px,60vh,560px)}.tools .t{padding:0 10px}.tools .t b{display:none}}
@@ -183,7 +197,28 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
     </ol>
   </div>
 </section>
-<footer class="foot">As fotos são processadas só no seu aparelho — nada é enviado para servidor. Detecção de bordas com IA: <a href="https://github.com/marquaye/scanic">scanic</a> (licença MIT).</footer>
+<footer class="foot"><p>As fotos são processadas só no seu aparelho — nada é enviado para servidor. Detecção de bordas com IA: <a href="https://github.com/marquaye/scanic">scanic</a> (licença MIT).</p><button class="sobre-btn" id="bSobre" type="button" aria-haspopup="dialog">Sobre nós</button></footer>
+<dialog class="sobre" id="sobreNos" aria-labelledby="sobreTit">
+  <div class="sobre-in">
+    <div class="sobre-head"><h2 id="sobreTit">Sobre nós</h2><button type="button" id="fSobre" aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sobre-body">
+      <p class="lead">Um scanner de documentos que não fica com os seus documentos.</p>
+      <p>Os papéis que a gente digitaliza costumam ser os mais pessoais: RG, CPF, contratos, comprovantes de residência, exames, holerites. Mesmo assim, a maioria dos apps e sites de scanner envia essas imagens para os servidores da empresa, seja para processar, “melhorar” ou guardar na nuvem.</p>
+      <p>A partir daí, seus documentos ficam sujeitos às regras de outra pessoa: por quanto tempo são guardados, quem tem acesso, se são usados para treinar sistemas, compartilhados com parceiros ou expostos num vazamento. Você perde o controle sobre algo que deveria ser só seu.</p>
+      <p>O Digitaliza.app foi criado para que essa preocupação não exista.</p>
+      <h3>Como protegemos você</h3>
+      <ul>
+        <li><b>Tudo acontece no seu aparelho.</b> A detecção de bordas com IA, o recorte, os filtros e a criação do PDF rodam no próprio navegador do seu celular ou computador.</li>
+        <li><b>Nenhuma foto é enviada.</b> Não existe servidor recebendo seus documentos — nem nosso, nem de terceiros.</li>
+        <li><b>Sem cadastro, sem anúncios, sem rastreadores.</b> Você não cria conta e nós não coletamos seus dados.</li>
+        <li><b>Gratuito.</b> Sem limite de páginas e sem marca-d’água no PDF.</li>
+      </ul>
+      <h3>Não precisa acreditar só na nossa palavra</h3>
+      <p>Depois que o site carregar, desligue o Wi-Fi e os dados móveis e digitalize um documento. Funciona do mesmo jeito — a prova de que nada depende de mandar as suas fotos para a internet.</p>
+      <p class="fine">Como qualquer site, a hospedagem (GitHub Pages) registra dados técnicos de acesso, como o endereço IP de quem abre a página, e as fontes de letra são carregadas do Google Fonts. Seus documentos não passam por nenhum deles. A detecção de bordas usa a biblioteca de código aberto scanic (licença MIT).</p>
+    </div>
+  </div>
+</dialog>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tBtn" hidden>Desfazer</button></div>
 
 <script>
@@ -520,7 +555,12 @@ addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;fig.classList.remove('d
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();dragN=0;fig.classList.remove('drop');if(e.dataTransfer.files.length)importFiles(e.dataTransfer.files)});
 addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])];if(f.length){e.preventDefault();importFiles(f)}});
-addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea')||!S.pages.length)return;
+const dlg=$('#sobreNos'),abrirSobre=()=>{if(dlg.showModal){if(!dlg.open)dlg.showModal()}else dlg.setAttribute('open','')};
+$('#bSobre').onclick=abrirSobre;$('#fSobre').onclick=()=>dlg.close?dlg.close():dlg.removeAttribute('open');
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener('close',()=>{if(location.hash==='#sobre-nos')history.replaceState(null,'',location.pathname+location.search)});
+if(location.hash==='#sobre-nos')abrirSobre();addEventListener('hashchange',()=>{if(location.hash==='#sobre-nos')abrirSobre()});
+addEventListener('keydown',e=>{if(dlg.open||e.target.closest('input,select,textarea')||!S.pages.length)return;
   if(e.key==='ArrowRight'&&S.cur<S.pages.length-1){S.cur++;ui()}else if(e.key==='ArrowLeft'&&S.cur>0){S.cur--;ui()}
   else if(e.key==='r'||e.key==='R')rot(e.shiftKey?3:1)});
 
